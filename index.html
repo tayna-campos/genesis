@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio de Gênesis</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+  color: #1e293b;
+  text-align: center;
+  padding: 20px;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: rgba(255,255,255,0.9);
+  padding: 20px;
+  border-radius: 15px;
+}
+
+button {
+  margin: 5px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.opcao {
+  background: #64748b;
+  color: white;
+}
+
+.selecionado {
+  background: #22c55e;
+}
+
+.lista {
+  margin-top: 20px;
+}
+
+.item {
+  background: #cbd5f5;
+  margin: 5px;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.correto {
+  background: #86efac !important;
+}
+
+.errado {
+  background: #fca5a5 !important;
+}
+
+.controls button {
+  margin-left: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>📖 Desafio de Gênesis</h1>
+
+  <div id="fase1">
+    <p>Selecione as 7 histórias corretas do livro de Gênesis:</p>
+    <div id="opcoes"></div>
+    <p id="contador"></p>
+    <button onclick="irParaOrdem()">Confirmar Seleção</button>
+  </div>
+
+  <div id="fase2" style="display:none;">
+    <p>Agora coloque na ordem cronológica:</p>
+    <div id="lista" class="lista"></div>
+    <button onclick="validar()">Ver Resultado</button>
+  </div>
+
+  <h2 id="resultado"></h2>
+  <div id="explicacao"></div>
+
+</div>
+
+<script>
+
+const corretas = [
+  "Criação do Mundo",
+  "Adão e Eva",
+  "Noé",
+  "Abraão",
+  "Ló",
+  "Esaú e Jacó",
+  "José"
+];
+
+const todas = [
+  ...corretas,
+  "Moisés",
+  "Davi",
+  "Daniel",
+  "Jonas",
+  "Paulo",
+  "Pedro",
+  "Apocalipse",
+  "Jesus no deserto"
+];
+
+const ordemCorreta = [...corretas];
+
+let selecionadas = [];
+
+function renderOpcoes() {
+  const div = document.getElementById("opcoes");
+  div.innerHTML = "";
+
+  todas.sort(() => Math.random() - 0.5);
+
+  todas.forEach(nome => {
+    let btn = document.createElement("button");
+    btn.innerText = nome;
+    btn.className = "opcao";
+
+    btn.onclick = () => {
+      if (selecionadas.includes(nome)) {
+        selecionadas = selecionadas.filter(n => n !== nome);
+        btn.classList.remove("selecionado");
+      } else {
+        if (selecionadas.length < 7) {
+          selecionadas.push(nome);
+          btn.classList.add("selecionado");
+        }
+      }
+      atualizarContador();
+    };
+
+    div.appendChild(btn);
+  });
+
+  atualizarContador();
+}
+
+function atualizarContador() {
+  document.getElementById("contador").innerText =
+    "Selecionadas: " + selecionadas.length + "/7";
+}
+
+function irParaOrdem() {
+  if (selecionadas.length !== 7) {
+    alert("Selecione exatamente 7!");
+    return;
+  }
+
+  document.getElementById("fase1").style.display = "none";
+  document.getElementById("fase2").style.display = "block";
+
+  renderLista();
+}
+
+function renderLista() {
+  const div = document.getElementById("lista");
+  div.innerHTML = "";
+
+  selecionadas.forEach((item, index) => {
+    let el = document.createElement("div");
+    el.className = "item";
+    el.id = "item-" + index;
+
+    el.innerHTML = `
+      ${item}
+      <div class="controls">
+        <button onclick="subir(${index})">⬆️</button>
+        <button onclick="descer(${index})">⬇️</button>
+      </div>
+    `;
+
+    div.appendChild(el);
+  });
+}
+
+function subir(i) {
+  if (i > 0) {
+    [selecionadas[i], selecionadas[i-1]] =
+    [selecionadas[i-1], selecionadas[i]];
+    renderLista();
+  }
+}
+
+function descer(i) {
+  if (i < selecionadas.length - 1) {
+    [selecionadas[i], selecionadas[i+1]] =
+    [selecionadas[i+1], selecionadas[i]];
+    renderLista();
+  }
+}
+
+function validar() {
+
+  let erros = [];
+
+  selecionadas.forEach(item => {
+    if (!corretas.includes(item)) {
+      erros.push(item);
+    }
+  });
+
+  selecionadas.forEach((item, index) => {
+    let el = document.getElementById("item-" + index);
+    if (corretas.includes(item)) {
+      el.classList.add("correto");
+    } else {
+      el.classList.add("errado");
+    }
+  });
+
+  let ordemCerta = JSON.stringify(selecionadas) === JSON.stringify(ordemCorreta);
+
+  let msg = "";
+
+  if (erros.length > 0) {
+    msg += "❌ Histórias erradas: " + erros.join(", ") + "\n\n";
+  }
+
+  if (!ordemCerta) {
+    msg += "⚠️ A ordem não está correta.\n\n";
+  }
+
+  if (erros.length === 0 && ordemCerta) {
+    msg = "🎉 Perfeito! Você acertou tudo!";
+  }
+
+  document.getElementById("resultado").innerText = msg;
+
+  document.getElementById("explicacao").innerHTML =
+    "<br><b>Ordem correta:</b><br>" + ordemCorreta.join(" ➝ ");
+}
+
+renderOpcoes();
+
+</script>
+
+</body>
+</html>
